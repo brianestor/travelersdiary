@@ -61,7 +61,10 @@
     </script>
     @php
         $cssPath = public_path('css/site.css');
-        $cssVersion = is_file($cssPath) ? filemtime($cssPath) : '2';
+        if (! is_file($cssPath)) {
+            $cssPath = base_path('public/css/site.css');
+        }
+        $cssVersion = is_file($cssPath) ? filemtime($cssPath) : '20261208-rows';
     @endphp
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ $cssVersion }}">
 </head>
