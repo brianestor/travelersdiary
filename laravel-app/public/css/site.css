@@ -855,6 +855,47 @@ html[data-theme="light"] .icon-sun {
   color: #c9b89a;
 }
 
+.site-menu-options {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  color: #f4efe4;
+}
+
+.site-menu-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #f4efe4;
+  font-size: 1.05rem;
+}
+
+.site-menu-label {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c9b89a;
+}
+
+.site-menu-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.05rem;
+}
+
+.site-menu-langs a {
+  color: #f4efe4;
+  text-decoration: none;
+}
+
+.site-menu-langs a[aria-current="true"] {
+  color: #e7c36a;
+}
+
 body.menu-open {
   overflow: hidden;
 }

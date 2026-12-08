@@ -64,7 +64,7 @@
         if (! is_file($cssPath)) {
             $cssPath = base_path('public/css/site.css');
         }
-        $cssVersion = is_file($cssPath) ? filemtime($cssPath) : '20261208-rows';
+        $cssVersion = is_file($cssPath) ? filemtime($cssPath) : '20261208-menu';
     @endphp
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ $cssVersion }}">
 </head>
