@@ -29,6 +29,7 @@ class SiteController extends Controller
     {
         return view('home', [
             'description' => __('Safari journeys written by nature and lived by you. Choose a departure, send your details, and the desk confirms the reservation.'),
+            'tours' => Tour::with('departures')->orderBy('id')->get(),
         ]);
     }
 
@@ -36,7 +37,7 @@ class SiteController extends Controller
     {
         return view('story', [
             'title' => __('Our story'),
-            'description' => __('Travelers Diary is based only in Tanzania. Safaris run only here, including Zanzibar, from Kilimanjaro to the northern, southern, and middle circuits. Each reservation is confirmed by the desk. Nothing on this site is charged.'),
+            'description' => __('Travelers Diary plans safaris in Tanzania, Kenya, Uganda, Rwanda, and Zanzibar, including Kilimanjaro and the northern, southern, and middle circuits. Each reservation is confirmed by the desk. Nothing on this site is charged.'),
         ]);
     }
 
@@ -46,7 +47,7 @@ class SiteController extends Controller
 
         return view('safaris.index', [
             'title' => __('Popular safari'),
-            'description' => __('Fixed-date safaris in Tanzania, including Zanzibar, with seats held when you request a reservation.'),
+            'description' => __('Two journeys are listed with departures. The desk also plans routes in Tanzania, Kenya, Uganda, Rwanda, and Zanzibar.'),
             'tours' => $tours,
         ]);
     }

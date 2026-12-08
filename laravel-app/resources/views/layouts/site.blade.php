@@ -68,11 +68,6 @@
 <body class="flex min-h-full flex-col antialiased">
     <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:text-night">{{ __('Skip to content') }}</a>
     @include('partials.header')
-    <div class="border-b border-line bg-night px-5 py-3">
-        <div class="mx-auto flex max-w-6xl justify-center">
-            <a href="{{ route('plan') }}" class="inline-flex rounded-full bg-leaf px-5 py-2 text-sm text-pale hover:bg-leaf-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-leaf">{{ __('Plan a safari') }}</a>
-        </div>
-    </div>
     <main id="content" class="flex-1">
         @yield('content')
     </main>

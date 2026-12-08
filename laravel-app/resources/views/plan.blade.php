@@ -20,11 +20,22 @@
             '+1' => __('United States').' +1',
             '+44' => __('United Kingdom').' +44',
         ];
+        $askedType = request('type');
+        if (! in_array($askedType, ['safari', 'kilimanjaro', 'zanzibar'], true)) {
+            $askedType = null;
+        }
+        $askedMonth = request('month');
+        $prefillStart = null;
+        if (is_string($askedMonth) && preg_match('/^\d{4}-\d{2}$/', $askedMonth)) {
+            $firstDay = $askedMonth.'-01';
+            $prefillStart = $firstDay < $today ? $today : $firstDay;
+        }
     @endphp
     <section class="wizard-sheet">
         <p class="text-xs font-light tracking-[0.22em]">{{ __('A reservation request') }}</p>
         <h1 class="display mt-3 text-4xl sm:text-5xl">{{ __('Plan a safari') }}</h1>
         <p id="step-label" class="mt-4 text-sm tracking-[0.14em]">{{ __('Step :current of :total', ['current' => 1, 'total' => 8]) }}</p>
+        <div class="wizard-progress" aria-hidden="true"><span id="wizard-progress"></span></div>
         @if(session('form_error'))
             <p class="mt-4 text-sm" role="alert">{{ session('form_error') }}</p>
         @endif
@@ -97,8 +108,12 @@
                 <h2 class="display text-2xl">{{ __('When do you want to go?') }}</h2>
                 <label class="mt-5 block text-sm">
                     {{ __('Start day') }}
-                    <input type="date" name="start_date" min="{{ $today }}" value="{{ old('start_date') }}" class="field">
+                    <input type="date" name="start_date" min="{{ $today }}" value="{{ old('start_date', $prefillStart) }}" class="field">
                 </label>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button type="button" class="rounded-full border border-ink px-4 py-2" data-date-offset="30">{{ __('In a month') }}</button>
+                    <button type="button" class="rounded-full border border-ink px-4 py-2" data-date-offset="90">{{ __('In three months') }}</button>
+                </div>
             </section>
 
             <section class="wizard-step" data-step="2" hidden>
@@ -110,15 +125,29 @@
                     <button type="button" class="rounded-full border border-ink px-4 py-2" data-nudge="duration" data-dir="-1">{{ __('Minus') }}</button>
                     <button type="button" class="rounded-full border border-ink px-4 py-2" data-nudge="duration" data-dir="1">{{ __('Plus') }}</button>
                 </div>
+                <div class="mt-4 grid gap-3">
+                    <button type="button" class="duration-card" data-set="duration_days" data-value="3">{{ __('2 to 3 days') }}</button>
+                    <button type="button" class="duration-card" data-set="duration_days" data-value="5">{{ __('4 to 6 days') }}</button>
+                    <button type="button" class="duration-card" data-set="duration_days" data-value="8">{{ __('7 to 10 days') }}</button>
+                    <button type="button" class="duration-card" data-set="duration_days" data-value="14">{{ __('11 to 21 days') }}</button>
+                </div>
             </section>
 
             <section class="wizard-step" data-step="3" hidden>
                 <h2 class="display text-2xl">{{ __('What kind of trip?') }}</h2>
-                <div class="mt-5 grid gap-3">
+                @php
+                    $kindPhotos = [
+                        'safari' => 'elephant.jpg',
+                        'kilimanjaro' => 'kilimanjaro.jpg',
+                        'zanzibar' => 'zanzibar.jpg',
+                    ];
+                @endphp
+                <div class="choice-grid mt-5">
                     @foreach($kinds as $value => $label)
-                        <label class="wizard-choice cursor-pointer rounded-2xl px-4 py-3">
-                            <input class="sr-only" type="radio" name="safari_type" value="{{ $value }}" @checked(old('safari_type') === $value)>
-                            {{ $label }}
+                        <label class="photo-choice cursor-pointer">
+                            <input class="sr-only" type="radio" name="safari_type" value="{{ $value }}" @checked(old('safari_type', $askedType) === $value)>
+                            <img src="{{ asset('media/'.$kindPhotos[$value]) }}" alt="">
+                            <span>{{ $label }}</span>
                         </label>
                     @endforeach
                 </div>
@@ -154,14 +183,21 @@
                     <button type="button" class="rounded-full border border-ink px-4 py-2" data-nudge="budget" data-dir="-1">{{ __('Minus') }}</button>
                     <button type="button" class="rounded-full border border-ink px-4 py-2" data-nudge="budget" data-dir="1">{{ __('Plus') }}</button>
                 </div>
+                <div class="choice-grid mt-4">
+                    <button type="button" class="budget-chip rounded-full border border-ink px-3 py-3" data-set="budget" data-value="800">{{ __('Under $1,000') }}</button>
+                    <button type="button" class="budget-chip rounded-full border border-ink px-3 py-3" data-set="budget" data-value="1800">$1,000–$2,500</button>
+                    <button type="button" class="budget-chip rounded-full border border-ink px-3 py-3" data-set="budget" data-value="3200">$2,500–$4,000</button>
+                    <button type="button" class="budget-chip rounded-full border border-ink px-3 py-3" data-set="budget" data-value="4500">$4,000–$5,000</button>
+                </div>
             </section>
 
             <section class="wizard-step" data-step="6" hidden>
                 <h2 class="display text-2xl">{{ __('Where you sleep') }}</h2>
                 <div class="mt-5 grid gap-3">
                     @foreach($stays as $value => $label)
-                        <label class="wizard-choice cursor-pointer rounded-2xl px-4 py-3">
+                        <label class="stay-choice cursor-pointer">
                             <input class="sr-only" type="radio" name="accommodation" value="{{ $value }}" @checked(old('accommodation') === $value)>
+                            <span class="text-ink">@include('partials.icons.'.$value)</span>
                             {{ $label }}
                         </label>
                     @endforeach
@@ -170,6 +206,7 @@
 
             <section class="wizard-step" data-step="7" hidden>
                 <h2 class="display text-2xl">{{ __('How can the desk reach you?') }}</h2>
+                <p id="plan-summary" class="mt-4 rounded-2xl border border-ink px-4 py-3 text-sm font-light leading-6"></p>
                 <div class="mt-5 grid gap-4 sm:grid-cols-2">
                     <label class="block text-sm">
                         {{ __('First name') }}
@@ -267,7 +304,27 @@
                 back.hidden = index === 0;
                 next.hidden = index === steps.length - 1;
                 error.classList.add('hidden');
+                var bar = document.getElementById('wizard-progress');
+                if (bar) bar.style.width = ((index + 1) / steps.length * 100) + '%';
+                var summary = document.getElementById('plan-summary');
+                if (summary) {
+                    summary.textContent = [
+                        pickedText('safari_type'),
+                        form.start_date.value,
+                        form.duration_days.value + ' ' + (form.duration_days.value === '1' ? copy.day : copy.days),
+                        form.adults.value + ' / ' + form.children.value,
+                        money(form.budget.value),
+                        pickedText('accommodation'),
+                    ].filter(Boolean).join(' · ');
+                }
                 paint();
+            }
+
+            function pickedText(name) {
+                const picked = [...form.querySelectorAll('input[name="' + name + '"]')].find((input) => input.checked);
+                if (!picked) return '';
+                const holder = picked.closest('label');
+                return holder ? holder.innerText.replace(/\s+/g, ' ').trim() : picked.value;
             }
 
             function paint() {
@@ -345,6 +402,24 @@
             }
 
             form.addEventListener('click', function (event) {
+                const dateJump = event.target.closest('[data-date-offset]');
+                if (dateJump) {
+                    const day = new Date();
+                    day.setDate(day.getDate() + Number(dateJump.dataset.dateOffset));
+                    const iso = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
+                    form.start_date.value = iso < form.start_date.min ? form.start_date.min : iso;
+                }
+                const set = event.target.closest('[data-set]');
+                if (set) {
+                    const input = form.elements[set.dataset.set];
+                    input.value = set.dataset.value;
+                    clamp(input);
+                    readDuration();
+                    readBudget();
+                    form.querySelectorAll('[data-set="' + set.dataset.set + '"]').forEach(function (button) {
+                        button.setAttribute('aria-pressed', button === set ? 'true' : 'false');
+                    });
+                }
                 const nudge = event.target.closest('[data-nudge]');
                 if (nudge) {
                     const input = form.elements[nudge.dataset.nudge];
